@@ -27,7 +27,8 @@
 	"overrides": {
 		"esbuild": "^0.28.1",
 		"undici": "^7.24.0",
-		"ws": "^8.21.0",
+		"ws": "^8.23.2",
+		"css-what": "8.1.0",
 		"wrangler": "4.114.0",
 		"@cloudflare/vite-plugin": {
 			".": "1.47.0",
