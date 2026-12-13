@@ -12,7 +12,11 @@ The site is built with Astro and deployed as a Cloudflare Worker. Content lives 
 - A **blog collection** for longer-form writing in Markdown or MDX
 - Static, accessible Astro pages with shared site navigation and metadata
 - RSS and sitemap generation
-- A production-path Playwright smoke test that exercises the built Cloudflare Worker rather than only the Astro development server
+- Playwright checks for homepage rendering and public URLs on the built Cloudflare Worker
+
+## Working with coding agents
+
+Start with [AGENTS.md](AGENTS.md). The [Copilot instructions](.github/copilot-instructions.md) link to the implementation, code review and validation skills. Use the [PR template](.github/pull_request_template.md) to summarize the change, checks and remaining risks.
 
 ## Technology
 
@@ -26,52 +30,47 @@ Node.js **22.12 or newer** is required.
 
 ## Content model
 
-Content collections are defined in `src/content.config.ts`.
+The [collection schemas](src/content.config.ts) load Markdown and MDX from `src/content/propaganda/` and `src/content/blog/`. Keep unpublished material in `src/_drafts/`. Entries in the published collections generate routes even when they are absent from the main navigation.
 
 ### Propaganda
 
-Files live in:
+Create a top-level Markdown file in [the archive](src/content/propaganda). Its collection ID becomes the last segment of `/propaganda/{id}/` and supplies the dossier file number. Renaming the file can change existing links.
 
-```text
-src/content/propaganda/
-```
-
-Supported frontmatter:
+For example, this frontmatter uses the assets from **Down the Memory Hole**.
 
 ```yaml
-title: Example poster
-type: poster # poster or sticker
-downloadFile: /downloads/example-poster.pdf
-printSize: 11 × 17 inches
-orientation: portrait # portrait or landscape
-year: "2026"
+title: Down the Memory Hole
+type: poster
+printSize: 11x17"
+orientation: portrait
+year: "1999"
 tags:
-  - surveillance
-  - resistance
-previewImage: /images/example-poster.png
+  - orwell
+  - minitrue
+  - iconography
+downloadFile: /downloads/memoryhole.pdf
+previewImage: /memoryhole.png
 ```
 
-Required fields are `title`, `type`, and `downloadFile`. The remaining fields are optional.
+Provide `title`, `type` (`poster` or `sticker`) and `downloadFile`. Other fields are optional. Quote the year as a string. Use `portrait` or `landscape` for orientation. The archive lists dated works newest first, followed by undated works.
+
+Store the printable PDF or PNG under `public/downloads/` and the optional preview under `public/`. Use exact, case-sensitive paths starting with `/` and omit the `public` prefix. The dossier shows a fallback when `previewImage` is omitted. Always check the print download separately.
+
+Write the report in Markdown below the frontmatter. To add a handwritten note to the inventory card, use the exact heading `## Inventory Control Notes`. Text up to the next level-two heading or the end of the file goes into the card. The rest stays in the report. The dossier uses `marked` on the raw body, so use ordinary Markdown here even though the loader accepts MDX.
 
 ### Blog
 
-Files live in:
-
-```text
-src/content/blog/
-```
-
-Supported frontmatter:
+Create a Markdown or MDX file in [the blog collection](src/content/blog). Include `title`, `description` and `pubDate`. Both `updatedDate` and `heroImage` are optional.
 
 ```yaml
 title: Example post
 description: A short summary of the post.
 pubDate: 2026-07-25
 updatedDate: 2026-07-26
-heroImage: /images/example-post.jpg
+heroImage: /blog-placeholder-1.jpg
 ```
 
-Blog entries can use either `.md` or `.mdx`.
+The blog listing sorts posts by publication date, newest first. Only blog entries appear in `/rss.xml`.
 
 ## Local development
 
@@ -96,7 +95,7 @@ The site will be available at `http://localhost:4321` unless Astro selects anoth
 | `npm run dev` | Start the Astro development server |
 | `npm run build` | Create the production build in `dist/` |
 | `npm run preview` | Build and serve the generated Worker locally with Wrangler |
-| `npm run test:worker` | Build the site and run the Playwright smoke test against the generated Worker |
+| `npm run test:worker` | Install Chromium and system dependencies, build and run Playwright against the generated Worker |
 | `npm run check` | Build, run TypeScript checking, and perform a Wrangler deployment dry run |
 | `npm run cf-typegen` | Generate Cloudflare binding types |
 | `npm run deploy` | Deploy the current build through Wrangler |
@@ -109,7 +108,7 @@ src/components/            Shared Astro components
 src/content/blog/          Markdown and MDX blog entries
 src/content/propaganda/    Propaganda archive entries
 src/layouts/               Shared page layouts
-src/pages/                 File-based routes, RSS, and sitemap endpoints
+src/pages/                 File-based routes and RSS endpoint
 src/styles/                Global styles
 tests/worker-smoke/        Built-Worker Playwright coverage
 astro.config.mjs           Astro, MDX, sitemap, Cloudflare, and session configuration
@@ -119,7 +118,7 @@ wrangler.json              Cloudflare Worker configuration
 
 ## Deployment notes
 
-The project deploys to Cloudflare Workers through `wrangler.json`.
+The project deploys to Cloudflare Workers through `wrangler.json`. The `site` setting in [astro.config.mjs](astro.config.mjs) supplies the public origin `https://negativeutopia.org` for canonical links, RSS and sitemap generation.
 
 The Cloudflare Worker currently retains the historical name `astro-blog-starter-template`. That identifier is intentionally separate from the GitHub repository and project name so renaming the repository does not create a second Worker or disrupt the existing deployment.
 
@@ -132,16 +131,22 @@ Do not remove either setting without validating a clean production build, the bu
 
 ## Verification
 
-Before deploying changes, run:
+Before deployment, run these checks sequentially from the repository root. Both verification scripts build the site.
 
 ```bash
 npm ci
-npm run build
 npm run test:worker
 npm run check
 ```
 
-The Worker smoke test verifies that the homepage contains meaningful visible content and rejects malformed output such as `[object Object]` or `[object Promise]`.
+The [Worker tests](tests/worker-smoke) check visible homepage content, browser errors and malformed output such as `[object Object]` or `[object Promise]`. They also verify the homepage canonical, RSS links, sitemap index and child sitemap URLs against the public origin. For archive edits, open the affected dossier and check the preview, notes and print download separately.
+
+If Playwright cannot install Chromium and a working system browser is available at a path supported by [the test configuration](playwright.worker.config.ts), use the following fallback after `npm ci`. This bypasses the browser installation step. The same Worker specs run.
+
+```bash
+npm run build
+PLAYWRIGHT_USE_SYSTEM_CHROMIUM=1 npx playwright test --config playwright.worker.config.ts
+```
 
 ## Credits
 

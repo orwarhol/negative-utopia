@@ -7,7 +7,7 @@ import cloudflare from "@astrojs/cloudflare";
 
 // https://astro.build/config
 export default defineConfig({
-	site: "https://example.com",
+	site: "https://negativeutopia.org",
 	integrations: [mdx(), sitemap()],
 	adapter: cloudflare({
 		// Prerender static pages with Astro's Node environment instead of workerd.
