@@ -36,7 +36,7 @@ const executablePath = process.env.PLAYWRIGHT_USE_SYSTEM_CHROMIUM
 	? SYSTEM_CHROMIUM_PATHS.find(existsSync)
 	: undefined;
 
-const PORT = 8791;
+const PORT = 8795;
 
 export default defineConfig({
 	testDir: "./tests/worker-smoke",
@@ -59,7 +59,8 @@ export default defineConfig({
 	},
 
 	webServer: {
-		command: `npx wrangler dev --config dist/client/wrangler.json --port ${PORT} --ip 127.0.0.1`,
+		// Keep Wrangler state outside the watched assets to avoid a reload loop.
+		command: `npx wrangler dev --config dist/client/wrangler.json --port ${PORT} --ip 127.0.0.1 --persist-to .wrangler/worker-smoke`,
 		url: `http://127.0.0.1:${PORT}/`,
 		reuseExistingServer: !process.env.CI,
 		timeout: 120_000,

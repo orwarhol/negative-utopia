@@ -16,6 +16,6 @@ Run commands at the repository root. Use the [README](../../../README.md) and [p
 
 ## Recover and report
 
-Keep builds sequential because they share `dist/`. Check for a stale server on port 8791 before trusting a reused local server. If browser installation is blocked, use the README fallback only when a supported system browser is present. Report the exact command and any skipped step.
+Keep builds sequential because they share `dist/`. Before reusing a local server, verify that the port in [the Worker test configuration](../../../playwright.worker.config.ts) serves the current build. If browser installation is blocked, use the README fallback only when a supported system browser is present. Report the exact command and any skipped step.
 
 Capture exit status and the tested commit or working changes. For missing output, check the original process, trace or reporter before retrying. Avoid duplicate runs while a command is still active. Fix in-scope failures and repeat affected checks after edits. Distinguish observed passes, failures, blocked and unverified checks. Keep local evidence separate from hosted checks and deployment.
