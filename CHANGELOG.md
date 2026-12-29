@@ -20,7 +20,7 @@ Moved the local Worker to port 8795 and aligned the Wrangler command, readiness 
 
 ### SVG selector compatibility · [PR #95](https://github.com/orwarhol/negative-utopia/pull/95) · [6e1410e](https://github.com/orwarhol/negative-utopia/commit/6e1410e6b2ba910b88f7d483f67d34fd71e74a30)
 
-Updated the RSS parser and both WebSocket paths. Pinned `css-what` 8.1.0 across the direct SVGO path and the path through `css-select`, both of which requested v7. The PR reports that `css-select` compiled a selector with `:not([hidden])` and SVGO inlined the same fill byte-for-byte on both revisions. The override was intended to last until both paths select a patched release themselves.
+Updated `fast-xml-parser` from 5.12.0 to 5.12.1 while `@astrojs/rss` stayed at 4.0.19. Updated both WebSocket paths. Pinned `css-what` 8.1.0 across the direct SVGO path and the path through `css-select`, both of which requested v7. The PR reports that `css-select` compiled a selector with `:not([hidden])` and SVGO inlined the same fill byte-for-byte on both revisions. The override was intended to last until both paths select a patched release themselves.
 
 ### Public origin · [PR #94](https://github.com/orwarhol/negative-utopia/pull/94) · [e7f628b](https://github.com/orwarhol/negative-utopia/commit/e7f628b8ea1846ca612d1015b6aa229dbc55e211)
 
