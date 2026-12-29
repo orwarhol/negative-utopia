@@ -6,6 +6,8 @@ A dystopian art and writing project built around an archive of downloadable prop
 
 The site is built with Astro and deployed as a Cloudflare Worker. Content lives in the repository as Markdown or MDX and is organized through Astro content collections.
 
+See the [changelog](CHANGELOG.md) for significant changes, compatibility decisions and links to the merged work.
+
 ## What is here
 
 - A **Propaganda Archive** for posters and stickers, including metadata, tags, preview images, and downloadable source files
