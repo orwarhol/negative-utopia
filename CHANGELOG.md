@@ -6,7 +6,7 @@ For a significant change, add a short entry in the same PR. Record the affected 
 
 ## Unreleased
 
-### SVG selector compatibility
+### SVG selector compatibility · [PR #101](https://github.com/orwarhol/negative-utopia/pull/101)
 
 Scoped SVGO's `css-select` resolution to 7.0.0 so its compatible `domutils` range resolves to 4.1.2. Overriding `domutils` alone broke the older selector's default adapter. The existing `css-what` pin remains necessary for SVGO's direct dependency. Verified the Astro SVG optimizer's selector behavior and the built Worker, plus clean installation, audits and the build/type/dry-run check.
 
