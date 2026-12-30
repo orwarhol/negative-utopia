@@ -4,6 +4,14 @@ Selected changes to `main`, newest first. Historical dates are UTC merge dates. 
 
 For a significant change, add a short entry in the same PR. Record the affected area, why it changed, the checks that mattered and any remaining limitation or condition for removing a workaround. Link the PR once its number is known. Use the PR number until the merge date and commit are available. Record reversals as new entries.
 
+## Unreleased
+
+### SVG selector compatibility
+
+Scoped SVGO's `css-select` resolution to 7.0.0 so its compatible `domutils` range resolves to 4.1.2. Overriding `domutils` alone broke the older selector's default adapter. The existing `css-what` pin remains necessary for SVGO's direct dependency. Verified the Astro SVG optimizer's selector behavior and the built Worker, plus clean installation, audits and the build/type/dry-run check.
+
+Remove the selector override once SVGO natively selects a compatible selector and `domutils` 4.1.0 or later; repeat the selector, install, audit and Worker checks. SVGO's standalone browser distribution contains separately bundled selector code and is not used by the current site; reassess it before introducing that entry point. Roll back by reverting this change, which restores the older dependency resolution.
+
 ## 2026-12-29
 
 ### Separate Vite consumers · [PR #99](https://github.com/orwarhol/negative-utopia/pull/99) · [1fbe515](https://github.com/orwarhol/negative-utopia/commit/1fbe5159787a3e11394b012b2ad8f810bd1bec8a)
